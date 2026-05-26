@@ -1,0 +1,1404 @@
+Coffee Bean Roasting Profile - Complete Code.html
+html<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ CoffeeChain - Roasting Profile DApp</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --coffee-dark:   #2C1810;
+            --coffee-medium: #6F4E37;
+            --coffee-light:  #C4A882;
+            --coffee-cream:  #F5F0E8;
+            --coffee-gold:   #D4AF37;
+            --coffee-green:  #4CAF50;
+            --coffee-red:    #E53935;
+            --shadow:        0 8px 32px rgba(44,24,16,0.3);
+            --radius:        16px;
+            --transition:    all 0.3s ease;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg,#2C1810 0%,#6F4E37 50%,#2C1810 100%);
+            min-height: 100vh;
+            color: var(--coffee-cream);
+            background-attachment: fixed;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: sticky; top:0; z-index:1000;
+            background: rgba(44,24,16,0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--coffee-gold);
+            padding: 14px 30px;
+            display: flex; justify-content:space-between; align-items:center;
+            box-shadow: var(--shadow);
+        }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .brand-logo { font-size:2.2rem; animation:steam 2s ease-in-out infinite; }
+        @keyframes steam {
+            0%,100%{ transform:translateY(0) rotate(-5deg); }
+            50%    { transform:translateY(-5px) rotate(5deg); }
+        }
+        .brand-title {
+            font-size:1.7rem; font-weight:800;
+            background: linear-gradient(135deg,var(--coffee-gold),var(--coffee-light));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+        }
+        .brand-sub { font-size:0.7rem; color:var(--coffee-light);
+                     letter-spacing:2px; text-transform:uppercase; }
+
+        .nav-right { display:flex; align-items:center; gap:14px; }
+        .net-badge {
+            background:rgba(212,175,55,0.15); border:1px solid var(--coffee-gold);
+            border-radius:20px; padding:6px 14px; font-size:0.8rem;
+            color:var(--coffee-gold); display:flex; align-items:center; gap:6px;
+        }
+        .net-dot {
+            width:8px; height:8px; border-radius:50%;
+            background:var(--coffee-green); animation:pulse 1.5s infinite;
+        }
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+
+        /* ── BUTTONS ── */
+        .btn {
+            padding:9px 22px; border:none; border-radius:25px;
+            cursor:pointer; font-weight:700; font-size:0.88rem;
+            transition:var(--transition); text-transform:uppercase; letter-spacing:1px;
+        }
+        .btn-primary {
+            background:linear-gradient(135deg,var(--coffee-gold),#B8860B);
+            color:var(--coffee-dark); box-shadow:0 4px 15px rgba(212,175,55,.4);
+        }
+        .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 25px rgba(212,175,55,.6); }
+        .btn-secondary {
+            background:linear-gradient(135deg,var(--coffee-medium),var(--coffee-dark));
+            color:var(--coffee-cream); border:1px solid var(--coffee-light);
+        }
+        .btn-secondary:hover{ transform:translateY(-2px); background:linear-gradient(135deg,var(--coffee-light),var(--coffee-medium)); color:var(--coffee-dark); }
+        .btn-success { background:linear-gradient(135deg,#4CAF50,#2E7D32); color:#fff; }
+        .btn-success:hover{ transform:translateY(-2px); }
+        .btn-danger  { background:linear-gradient(135deg,#E53935,#B71C1C); color:#fff; }
+        .btn-danger:hover{ transform:translateY(-2px); }
+        .btn-sm { padding:6px 14px; font-size:0.78rem; }
+
+        /* ── LAYOUT ── */
+        .container { max-width:1400px; margin:0 auto; padding:28px 20px; }
+
+        /* ── WALLET PANEL ── */
+        .wallet-panel {
+            background:rgba(255,255,255,0.05); backdrop-filter:blur(20px);
+            border:1px solid rgba(212,175,55,0.3); border-radius:var(--radius);
+            padding:22px 28px; margin-bottom:28px;
+            display:flex; justify-content:space-between; align-items:center;
+            flex-wrap:wrap; gap:15px;
+        }
+        .wallet-info { display:flex; align-items:center; gap:14px; }
+        .wallet-avatar {
+            width:50px; height:50px; border-radius:50%;
+            background:linear-gradient(135deg,var(--coffee-gold),var(--coffee-medium));
+            display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+        }
+        .wallet-name  { font-size:1rem; color:var(--coffee-gold); font-weight:700; }
+        .wallet-addr  { font-size:0.8rem; color:var(--coffee-light); font-family:monospace; }
+        .wallet-stats { display:flex; gap:24px; }
+        .wstat-val   { font-size:1.5rem; font-weight:800; color:var(--coffee-gold); text-align:center; }
+        .wstat-label { font-size:0.7rem; color:var(--coffee-light);
+                       text-transform:uppercase; letter-spacing:1px; text-align:center; }
+
+        /* ── STATS GRID ── */
+        .stats-grid {
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+            gap:18px; margin-bottom:28px;
+        }
+        .stat-card {
+            background:rgba(255,255,255,0.05); backdrop-filter:blur(20px);
+            border:1px solid rgba(212,175,55,0.2); border-radius:var(--radius);
+            padding:20px; text-align:center; transition:var(--transition);
+            position:relative; overflow:hidden;
+        }
+        .stat-card::before {
+            content:''; position:absolute; top:0; left:0;
+            width:100%; height:3px;
+            background:linear-gradient(90deg,var(--coffee-gold),var(--coffee-light));
+        }
+        .stat-card:hover{ transform:translateY(-5px); border-color:var(--coffee-gold); box-shadow:0 10px 30px rgba(212,175,55,.2); }
+        .stat-icon  { font-size:2.3rem; margin-bottom:8px; }
+        .stat-value { font-size:1.9rem; font-weight:800; color:var(--coffee-gold); }
+        .stat-label { font-size:0.75rem; color:var(--coffee-light);
+                      text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+        .stat-change{ font-size:0.72rem; margin-top:5px; padding:3px 10px;
+                      border-radius:10px; display:inline-block; }
+        .up  { background:rgba(76,175,80,.2);  color:#4CAF50; }
+        .down{ background:rgba(229,57,53,.2);  color:#E53935; }
+
+        /* ── MAIN GRID ── */
+        .main-grid {
+            display:grid; grid-template-columns:1fr 1fr;
+            gap:24px; margin-bottom:28px;
+        }
+        .full-width{ grid-column:1/-1; }
+        @media(max-width:900px){ .main-grid{ grid-template-columns:1fr; } }
+
+        /* ── CARD ── */
+        .card {
+            background:rgba(255,255,255,0.05); backdrop-filter:blur(20px);
+            border:1px solid rgba(212,175,55,0.2); border-radius:var(--radius);
+            overflow:hidden; transition:var(--transition);
+        }
+        .card:hover{ border-color:rgba(212,175,55,.45); box-shadow:var(--shadow); }
+        .card-header {
+            background:rgba(44,24,16,0.6); padding:16px 24px;
+            border-bottom:1px solid rgba(212,175,55,0.2);
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .card-title {
+            font-size:1.05rem; font-weight:700; color:var(--coffee-gold);
+            display:flex; align-items:center; gap:8px;
+        }
+        .card-body{ padding:24px; }
+
+        /* ── FORM ── */
+        .form-group { margin-bottom:16px; }
+        .form-label {
+            display:block; margin-bottom:7px; font-size:0.8rem;
+            color:var(--coffee-light); text-transform:uppercase;
+            letter-spacing:1px; font-weight:600;
+        }
+        .form-control {
+            width:100%; padding:11px 15px;
+            background:rgba(44,24,16,0.6);
+            border:1px solid rgba(212,175,55,0.3);
+            border-radius:10px; color:var(--coffee-cream);
+            font-size:0.92rem; transition:var(--transition); outline:none;
+        }
+        .form-control:focus {
+            border-color:var(--coffee-gold);
+            box-shadow:0 0 0 3px rgba(212,175,55,.15);
+        }
+        .form-control option{ background:var(--coffee-dark); }
+        .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+        /* ── ROAST STAGES ── */
+        .roast-stages {
+            display:flex; justify-content:space-between;
+            margin:18px 0; position:relative;
+        }
+        .roast-stages::before {
+            content:''; position:absolute; top:20px; left:10%; width:80%; height:2px;
+            background:rgba(212,175,55,0.2);
+        }
+        .roast-stage { display:flex; flex-direction:column; align-items:center; gap:7px; z-index:1; cursor:pointer; }
+        .stage-dot {
+            width:40px; height:40px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+            border:2px solid rgba(212,175,55,0.3);
+            background:rgba(44,24,16,0.8); transition:var(--transition);
+        }
+        .roast-stage.active   .stage-dot{ background:linear-gradient(135deg,var(--coffee-gold),#B8860B); border-color:var(--coffee-gold); animation:glow 1.5s infinite; }
+        .roast-stage.completed.stage-dot{ background:linear-gradient(135deg,#4CAF50,#2E7D32); border-color:#4CAF50; }
+        .roast-stage.completed .stage-dot{ background:linear-gradient(135deg,#4CAF50,#2E7D32); border-color:#4CAF50; }
+        @keyframes glow{0%,100%{box-shadow:0 0 10px rgba(212,175,55,.5);}50%{box-shadow:0 0 25px rgba(212,175,55,.9);}}
+        .stage-label{ font-size:0.68rem; color:var(--coffee-light); text-align:center; text-transform:uppercase; }
+        .roast-stage.active .stage-label{ color:var(--coffee-gold); font-weight:700; }
+
+        /* ── TEMPERATURE DISPLAY ── */
+        .temp-display {
+            text-align:center; padding:18px;
+            background:rgba(44,24,16,0.4); border-radius:12px;
+            margin:14px 0; border:1px solid rgba(212,175,55,0.2);
+        }
+        .temp-value {
+            font-size:3.2rem; font-weight:900;
+            background:linear-gradient(135deg,var(--coffee-gold),#FF6B35);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+        }
+        .temp-unit{ font-size:1.4rem; color:var(--coffee-light); }
+        .temp-bar { height:10px; background:rgba(255,255,255,.1); border-radius:5px; overflow:hidden; margin:10px 0; }
+        .temp-fill{ height:100%; background:linear-gradient(90deg,#4CAF50,#FF9800,#F44336); border-radius:5px; transition:width .5s ease; }
+
+        /* ── TX LIST ── */
+        .tx-list{ max-height:320px; overflow-y:auto; }
+        .tx-item {
+            display:flex; align-items:center; gap:12px;
+            padding:11px 14px; border-radius:10px; margin-bottom:8px;
+            background:rgba(44,24,16,0.4); border:1px solid rgba(212,175,55,.1);
+            transition:var(--transition); animation:slideIn .3s ease;
+        }
+        @keyframes slideIn{ from{opacity:0;transform:translateX(-20px);} to{opacity:1;transform:translateX(0);} }
+        .tx-item:hover{ border-color:rgba(212,175,55,.3); }
+        .tx-icon { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0; }
+        .tx-icon.s{ background:rgba(76,175,80,.2); }
+        .tx-icon.p{ background:rgba(255,152,0,.2); }
+        .tx-icon.f{ background:rgba(229,57,53,.2); }
+        .tx-details{ flex:1; }
+        .tx-name { font-size:.88rem; font-weight:600; color:var(--coffee-cream); }
+        .tx-hash { font-size:.72rem; color:var(--coffee-light); font-family:monospace; }
+        .tx-badge{ font-size:.72rem; padding:3px 10px; border-radius:10px; font-weight:600; white-space:nowrap; }
+        .tx-badge.s{ background:rgba(76,175,80,.2);  color:#4CAF50; }
+        .tx-badge.p{ background:rgba(255,152,0,.2);  color:#FF9800; }
+        .tx-badge.f{ background:rgba(229,57,53,.2);  color:#E53935; }
+
+        /* ── PROFILE TABLE ── */
+        .tbl-wrap{ overflow-x:auto; }
+        .profile-table{ width:100%; border-collapse:collapse; font-size:.84rem; }
+        .profile-table th {
+            background:rgba(44,24,16,.8); color:var(--coffee-gold);
+            padding:12px 14px; text-align:left;
+            text-transform:uppercase; letter-spacing:1px; font-size:.73rem;
+            border-bottom:2px solid rgba(212,175,55,.3);
+        }
+        .profile-table td{ padding:11px 14px; border-bottom:1px solid rgba(212,175,55,.1); vertical-align:middle; }
+        .profile-table tr:hover td{ background:rgba(212,175,55,.05); }
+        .roast-badge{ display:inline-block; padding:3px 10px; border-radius:12px; font-size:.72rem; font-weight:700; }
+        .rl-light   { background:rgba(255,235,59,.2); color:#FFF176; }
+        .rl-medium  { background:rgba(255,152,0,.2);  color:#FFB74D; }
+        .rl-dark    { background:rgba(121,85,72,.2);  color:#A1887F; }
+        .rl-espresso{ background:rgba(44,24,16,.9);   color:var(--coffee-light); border:1px solid var(--coffee-medium); }
+
+        /* ── NFT GRID ── */
+        .nft-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+        .nft-card {
+            background:linear-gradient(135deg,rgba(44,24,16,.8),rgba(111,78,55,.4));
+            border:1px solid rgba(212,175,55,.3); border-radius:12px;
+            padding:14px; text-align:center; cursor:pointer;
+            transition:var(--transition); position:relative;
+        }
+        .nft-card:hover{ transform:translateY(-5px) scale(1.02); border-color:var(--coffee-gold); box-shadow:0 10px 30px rgba(212,175,55,.3); }
+        .nft-img  { font-size:2.8rem; display:block; margin-bottom:8px; }
+        .nft-name { font-size:.78rem; font-weight:700; color:var(--coffee-gold); }
+        .nft-id   { font-size:.68rem; color:var(--coffee-light); font-family:monospace; }
+        .nft-tag  { position:absolute; top:7px; right:7px; background:var(--coffee-gold); color:var(--coffee-dark); font-size:.62rem; font-weight:800; padding:2px 7px; border-radius:8px; }
+
+        /* ── SUPPLY CHAIN ── */
+        .supply-chain{ display:flex; flex-direction:column; gap:11px; }
+        .supply-step {
+            display:flex; align-items:center; gap:14px; padding:12px 14px;
+            background:rgba(44,24,16,.4); border-radius:10px;
+            border-left:3px solid var(--coffee-gold); transition:var(--transition);
+        }
+        .supply-step:hover{ background:rgba(44,24,16,.7); transform:translateX(5px); }
+        .supply-step-icon { font-size:1.4rem; width:38px; text-align:center; }
+        .supply-step-info { flex:1; }
+        .supply-title  { font-weight:700; color:var(--coffee-cream); font-size:.88rem; }
+        .supply-detail { font-size:.73rem; color:var(--coffee-light); margin-top:2px; }
+        .supply-time   { font-size:.73rem; color:var(--coffee-gold); font-family:monospace; }
+
+        /* ── CHART ── */
+        .chart-wrap { position:relative; height:270px; background:rgba(44,24,16,.3); border-radius:10px; padding:14px; }
+        .chart-mini-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+        .cstat{ text-align:center; padding:10px; background:rgba(44,24,16,.4); border-radius:8px; }
+        .cstat-val { font-size:1.15rem; color:var(--coffee-gold); font-weight:700; }
+        .cstat-lbl { font-size:.68rem; color:var(--coffee-light); }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.7); z-index:9000;
+            justify-content:center; align-items:center; backdrop-filter:blur(5px);
+        }
+        .modal-overlay.show{ display:flex; animation:fadeIn .3s ease; }
+        @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+        .modal {
+            background:linear-gradient(135deg,#2C1810,#4a2c1a);
+            border:1px solid rgba(212,175,55,.5); border-radius:20px;
+            padding:28px; max-width:480px; width:90%;
+            animation:slideUp .3s ease;
+        }
+        @keyframes slideUp{ from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+        .modal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+        .modal-title { font-size:1.2rem; font-weight:800; color:var(--coffee-gold); }
+        .modal-close { background:none; border:none; color:var(--coffee-light); font-size:1.4rem; cursor:pointer; }
+        .modal-close:hover{ color:var(--coffee-gold); }
+        .modal-body p { margin-bottom:10px; font-size:.9rem; color:var(--coffee-light); }
+        .modal-body strong { color:var(--coffee-cream); }
+
+        /* ── TOAST ── */
+        .toast-wrap{ position:fixed; bottom:24px; right:24px; z-index:10000; display:flex; flex-direction:column; gap:10px; }
+        .toast {
+            background:rgba(44,24,16,.97); border:1px solid rgba(212,175,55,.4);
+            border-radius:12px; padding:14px 18px;
+            display:flex; align-items:center; gap:11px; min-width:280px;
+            box-shadow:var(--shadow); animation:toastIn .3s ease; backdrop-filter:blur(20px);
+        }
+        @keyframes toastIn{ from{opacity:0;transform:translateX(50px);} to{opacity:1;transform:translateX(0);} }
+        .toast.success{ border-left:4px solid var(--coffee-green); }
+        .toast.error  { border-left:4px solid var(--coffee-red); }
+        .toast.info   { border-left:4px solid var(--coffee-gold); }
+        .toast-icon{ font-size:1.2rem; }
+        .toast-text{ flex:1; font-size:.88rem; }
+
+        /* ── SPINNER ── */
+        .spinner{ display:inline-block; width:18px; height:18px; border:3px solid rgba(212,175,55,.3); border-radius:50%; border-top-color:var(--coffee-gold); animation:spin .8s linear infinite; }
+        @keyframes spin{ to{transform:rotate(360deg);} }
+
+        /* ── FOOTER ── */
+        .footer {
+            background:rgba(44,24,16,.97); border-top:1px solid rgba(212,175,55,.2);
+            padding:22px 30px; margin-top:40px; text-align:center;
+        }
+        .footer-inner{ display:flex; justify-content:space-between; align-items:center; max-width:1400px; margin:0 auto; flex-wrap:wrap; gap:14px; }
+        .footer-links{ display:flex; gap:18px; }
+        .footer-link{ color:var(--coffee-light); text-decoration:none; font-size:.83rem; }
+        .footer-link:hover{ color:var(--coffee-gold); }
+        .footer-copy{ font-size:.78rem; color:var(--coffee-light); }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar{ width:5px; }
+        ::-webkit-scrollbar-track{ background:rgba(44,24,16,.3); }
+        ::-webkit-scrollbar-thumb{ background:var(--coffee-gold); border-radius:3px; }
+
+        @media(max-width:600px){
+            .navbar{ flex-direction:column; gap:12px; }
+            .wallet-panel{ flex-direction:column; }
+            .form-row{ grid-template-columns:1fr; }
+            .roast-stages::before{ display:none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav class="navbar">
+    <div class="brand">
+        <span class="brand-logo">☕</span>
+        <div>
+            <div class="brand-title">CoffeeChain</div>
+            <div class="brand-sub">Blockchain Roasting Platform</div>
+        </div>
+    </div>
+    <div class="nav-right">
+        <div class="net-badge">
+            <div class="net-dot"></div>
+            Ethereum Mainnet
+        </div>
+        <button class="btn btn-primary" id="connectBtn" onclick="connectWallet()">
+            🦊 Connect Wallet
+        </button>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     CONTAINER
+══════════════════════════════════════ -->
+<div class="container">
+
+    <!-- WALLET PANEL -->
+    <div class="wallet-panel">
+        <div class="wallet-info">
+            <div class="wallet-avatar">👨‍💼</div>
+            <div>
+                <div class="wallet-name">☕ Coffee Entrepreneur</div>
+                <div class="wallet-addr" id="walletAddr">Not connected — click Connect Wallet</div>
+            </div>
+        </div>
+        <div class="wallet-stats">
+            <div><div class="wstat-val" id="wProfiles">12</div><div class="wstat-label">Profiles</div></div>
+            <div><div class="wstat-val" id="wNFTs">5</div><div class="wstat-label">NFT Certs</div></div>
+            <div><div class="wstat-val" id="wBatches">48</div><div class="wstat-label">Batches</div></div>
+            <div><div class="wstat-val" id="wBalance">2.5 ETH</div><div class="wstat-label">Balance</div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="disconnectWallet()">Disconnect</button>
+    </div>
+
+    <!-- STATS DASHBOARD -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🌡️</div>
+            <div class="stat-value" id="statTemp">210°</div>
+            <div class="stat-label">Current Temp (°C)</div>
+            <div class="stat-change up">↑ +5°C optimal</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="statTime">14:32</div>
+            <div class="stat-label">Roast Duration</div>
+            <div class="stat-change up">↑ Ideal Range</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">☕</div>
+            <div class="stat-value">48</div>
+            <div class="stat-label">Total Batches</div>
+            <div class="stat-change up">↑ +3 this week</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-value">94.2</div>
+            <div class="stat-label">Quality Score</div>
+            <div class="stat-change up">↑ +2.1 pts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⛓️</div>
+            <div class="stat-value">156</div>
+            <div class="stat-label">On-Chain Records</div>
+            <div class="stat-change up">↑ Verified</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">$4.2K</div>
+            <div class="stat-label">Revenue / Month</div>
+            <div class="stat-change up">↑ +12%</div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+        <!-- ── CREATE PROFILE ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🔥 Create Roasting Profile</div>
+                <span style="font-size:.75rem;color:var(--coffee-light);">On-Chain Record</span>
+            </div>
+            <div class="card-body">
+
+                <!-- Stages -->
+                <div class="roast-stages">
+                    <div class="roast-stage completed" id="stage0">
+                        <div class="stage-dot">🌱</div>
+                        <div class="stage-label">Green</div>
+                    </div>
+                    <div class="roast-stage completed" id="stage1">
+                        <div class="stage-dot">💨</div>
+                        <div class="stage-label">Drying</div>
+                    </div>
+                    <div class="roast-stage active" id="stage2">
+                        <div class="stage-dot">🔥</div>
+                        <div class="stage-label">Maillard</div>
+                    </div>
+                    <div class="roast-stage" id="stage3">
+                        <div class="stage-dot">💥</div>
+                        <div class="stage-label">1st Crack</div>
+                    </div>
+                    <div class="roast-stage" id="stage4">
+                        <div class="stage-dot">✅</div>
+                        <div class="stage-label">Finish</div>
+                    </div>
+                </div>
+
+                <!-- Live Temp -->
+                <div class="temp-display">
+                    <span class="temp-value" id="liveTemp">210</span>
+                    <span class="temp-unit">°C</span>
+                    <div class="temp-bar"><div class="temp-fill" id="tempFill" style="width:56%"></div></div>
+                    <small style="color:var(--coffee-light);font-size:.72rem;">Range: 0°C — 230°C</small>
+                </div>
+
+                <!-- Form -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">☕ Bean Origin</label>
+                        <select class="form-control" id="beanOrigin">
+                            <option>Ethiopia Yirgacheffe</option>
+                            <option>Colombia Huila</option>
+                            <option>Guatemala Antigua</option>
+                            <option>Kenya AA</option>
+                            <option>Brazil Cerrado</option>
+                            <option>Costa Rica Tarrazu</option>
+                            <option>Yemen Mocha</option>
+                            <option>Jamaica Blue Mountain</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🎯 Roast Level</label>
+                        <select class="form-control" id="roastLevel">
+                            <option>Light Roast</option>
+                            <option>Medium Roast</option>
+                            <option>Medium-Dark Roast</option>
+                            <option>Dark Roast</option>
+                            <option>Espresso Roast</option>
+                            <option>French Roast</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">🌡️ Start Temp (°C)</label>
+                        <input type="number" class="form-control" id="startTemp" value="180" min="150" max="230" oninput="updateTempDisplay(this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">🔥 Peak Temp (°C)</label>
+                        <input type="number" class="form-control" id="peakTemp" value="225" min="180" max="250">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">⏱️ Duration (min)</label>
+                        <input type="number" class="form-control" id="roastDuration" value="14" min="8" max="25">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">⚖️ Batch Size (kg)</label>
+                        <input type="number" class="form-control" id="batchSize" value="10" min="1" max="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📝 Tasting Notes</label>
+                    <input type="text" class="form-control" id="tastingNotes" placeholder="e.g. Blueberry, Jasmine, Dark Chocolate...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔗 IPFS Hash</label>
+                    <input type="text" class="form-control" id="ipfsHash" value="QmX7y2j9kLm3Np4sW...">
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary"  style="flex:1" onclick="saveProfile()">⛓️ Save to Blockchain</button>
+                    <button class="btn btn-success"  style="flex:1" onclick="mintNFT()">🏆 Mint NFT Certificate</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CHART ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📊 Live Temperature Profile</div>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="startSim()">▶ Simulate</button>
+                    <button class="btn btn-danger   btn-sm" onclick="stopSim()">⏹ Stop</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-wrap">
+                    <canvas id="roastChart"></canvas>
+                </div>
+                <div class="chart-mini-stats">
+                    <div class="cstat"><div class="cstat-val" id="cPeak">225°C</div><div class="cstat-lbl">Peak Temp</div></div>
+                    <div class="cstat"><div class="cstat-val" id="cROR">+8°C/min</div><div class="cstat-lbl">Rate of Rise</div></div>
+                    <div class="cstat"><div class="cstat-val" id="cDev">15:30</div><div class="cstat-lbl">Dev. Time</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SUPPLY CHAIN ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🌍 Supply Chain Tracker</div>
+                <button class="btn btn-secondary btn-sm" onclick="refreshSupply()">🔄 Refresh</button>
+            </div>
+            <div class="card-body">
+                <div class="supply-chain" id="supplyChain">
+                    <div class="supply-step">
+                        <div class="supply-step-icon">🌱</div>
+                        <div class="supply-step-info">
+                            <div class="supply-title">Farm — Ethiopia, Yirgacheffe</div>
+                            <div class="supply-detail">Altitude: 1,900m | Variety: Heirloom</div>
+                        </div>
+                        <div class="supply-time">2024-01-15</div>
+                    </div>
+                    <div class="supply-step">
+                        <div class="supply-step-icon">🔄</div>
+                        <div class="supply-step-info">
+                            <div class="supply-title">Processing — Washed Natural</div>
+                            <div class="supply-detail">Moisture: 11.5% | Grade: AA</div>
+                        </div>
+                        <div class="supply-time">2024-01-22</div>
+                    </div>
+                    <div class="supply-step">
+                        <div class="supply-step-icon">🚢</div>
+                        <div class="supply-step-info">
+                            <div class="supply-title">Export — Port of Djibouti</div>
+                            <div class="supply-detail">Container: MSCU1234567</div>
+                        </div>
+                        <div class="supply-time">2024-02-03</div>
+                    </div>
+                    <div class="supply-step">
+                        <div class="supply-step-icon">🏭</div>
+                        <div class="supply-step-info">
+                            <div class="supply-title">Roasting — Batch #2024-048</div>
+                            <div class="supply-detail">Roaster: Giesen W15 | Profile: V3</div>
+                        </div>
+                        <div class="supply-time">2024-03-10</div>
+                    </div>
+                    <div class="supply-step" style="border-left-color:var(--coffee-green)">
+                        <div class="supply-step-icon">📦</div>
+                        <div class="supply-step-info">
+                            <div class="supply-title">Ready for Distribution</div>
+                            <div class="supply-detail">QR: CF-2024-048-ETH</div>
+                        </div>
+                        <div class="supply-time" style="color:var(--coffee-green)">LIVE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TX LOG ── -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⛓️ Transaction History</div>
+                <span style="font-size:.75rem;color:var(--coffee-light);">Last 24 hrs</span>
+            </div>
+            <div class="card-body">
+                <div class="tx-list" id="txList">
+                    <div class="tx-item">
+                        <div class="tx-icon s">✅</div>
+                        <div class="tx-details">
+                            <div class="tx-name">Roasting Profile Saved</div>
+                            <div class="tx-hash">0x7f9e...3a2b • Block 19,234,567</div>
+                        </div>
+                        <span class="tx-badge s">Success</span>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon s">🏆</div>
+                        <div class="tx-details">
+                            <div class="tx-name">NFT Certificate Minted #045</div>
+                            <div class="tx-hash">0x2c1d...9f8e • Block 19,234,521</div>
+                        </div>
+                        <span class="tx-badge s">Success</span>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon p">⏳</div>
+                        <div class="tx-details">
+                            <div class="tx-name">Quality Score Update</div>
+                            <div class="tx-hash">0xa3b5...1c7d • Pending...</div>
+                        </div>
+                        <span class="tx-badge p">Pending</span>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon s">🌍</div>
+                        <div class="tx-details">
+                            <div class="tx-name">Supply Chain Updated</div>
+                            <div class="tx-hash">0x5e6f...4d3c • Block 19,234,412</div>
+                        </div>
+                        <span class="tx-badge s">Success</span>
+                    </div>
+                    <div class="tx-item">
+                        <div class="tx-icon f">❌</div>
+                        <div class="tx-details">
+                            <div class="tx-name">Batch Transfer Failed</div>
+                            <div class="tx-hash">0x8h9i...7g6f • Reverted</div>
+                        </div>
+                        <span class="tx-badge f">Failed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── NFT CERTIFICATES ── -->
+        <div class="card full-width">
+            <div class="card-header">
+                <div class="card-title">🏆 NFT Roasting Certificates</div>
+                <button class="btn btn-primary btn-sm" onclick="mintNFT()">+ Mint New</button>
+            </div>
+            <div class="card-body">
+                <div class="nft-grid" id="nftGrid">
+                    <div class="nft-card" onclick="viewNFT(1)">
+                        <span class="nft-tag">Verified</span>
+                        <span class="nft-img">☕</span>
+                        <div class="nft-name">Ethiopia Light #001</div>
+                        <div class="nft-id">Token: 0x7f9e...01</div>
+                    </div>
+                    <div class="nft-card" onclick="viewNFT(2)">
+                        <span class="nft-tag">Rare</span>
+                        <span class="nft-img">🏅</span>
+                        <div class="nft-name">Colombia Medium #002</div>
+                        <div class="nft-id">Token: 0x2c1d...02</div>
+                    </div>
+                    <div class="nft-card" onclick="viewNFT(3)">
+                        <span class="nft-tag">Premium</span>
+                        <span class="nft-img">🥇</span>
+                        <div class="nft-name">Kenya AA Dark #003</div>
+                        <div class="nft-id">Token: 0xa3b5...03</div>
+                    </div>
+                    <div class="nft-card" onclick="viewNFT(4)">
+                        <span class="nft-tag">Verified</span>
+                        <span class="nft-img">🌟</span>
+                        <div class="nft-name">Guatemala Espresso #004</div>
+                        <div class="nft-id">Token: 0x5e6f...04</div>
+                    </div>
+                    <div class="nft-card" onclick="viewNFT(5)">
+                        <span class="nft-tag">Legend</span>
+                        <span class="nft-img">👑</span>
+                        <div class="nft-name">Jamaica Blue Mtn #005</div>
+                        <div class="nft-id">Token: 0x8h9i...05</div>
+                    </div>
+                    <div class="nft-card" style="border-style:dashed;cursor:pointer;" onclick="mintNFT()">
+                        <span class="nft-img">➕</span>
+                        <div class="nft-name" style="color:var(--coffee-light);">Mint New NFT</div>
+                        <div class="nft-id">Click to create</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PROFILES TABLE ── -->
+        <div class="card full-width">
+            <div class="card-header">
+                <div class="card-title">📋 Saved Roasting Profiles</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="text" class="form-control" style="width:200px;padding:7px 12px;font-size:.82rem;"
+                           placeholder="🔍 Search..." oninput="searchProfiles(this.value)">
+                    <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="card-body" style="padding:0;">
+                <div class="tbl-wrap">
+                    <table class="profile-table">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>🌍 Origin</th>
+                                <th>🔥 Roast Level</th>
+                                <th>🌡️ Peak Temp</th>
+                                <th>⏱️ Duration</th>
+                                <th>⚖️ Batch</th>
+                                <th>🏆 Score</th>
+                                <th>📝 Notes</th>
+                                <th>⛓️ Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profileBody">
+                            <tr>
+                                <td><code style="color:var(--coffee-gold)">#001</code></td>
+                                <td>Ethiopia Yirgacheffe</td>
+                                <td><span class="roast-badge rl-light">☀️ Light</span></td>
+                                <td>205°C</td><td>12:30</td><td>10 kg</td>
+                                <td><span style="color:var(--coffee-gold);font-weight:700">95.2</span></td>
+                                <td>Blueberry, Jasmine</td>
+                                <td><span class="tx-badge s">Verified</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(1)">View</button></td>
+                            </tr>
+                            <tr>
+                                <td><code style="color:var(--coffee-gold)">#002</code></td>
+                                <td>Colombia Huila</td>
+                                <td><span class="roast-badge rl-medium">🌤️ Medium</span></td>
+                                <td>215°C</td><td>14:15</td><td>15 kg</td>
+                                <td><span style="color:var(--coffee-gold);font-weight:700">92.7</span></td>
+                                <td>Caramel, Hazelnut</td>
+                                <td><span class="tx-badge s">Verified</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(2)">View</button></td>
+                            </tr>
+                            <tr>
+                                <td><code style="color:var(--coffee-gold)">#003</code></td>
+                                <td>Kenya AA</td>
+                                <td><span class="roast-badge rl-dark">🌑 Dark</span></td>
+                                <td>225°C</td><td>16:00</td><td>20 kg</td>
+                                <td><span style="color:var(--coffee-gold);font-weight:700">89.4</span></td>
+                                <td>Dark Chocolate, Smoky</td>
+                                <td><span class="tx-badge p">Pending</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(3)">View</button></td>
+                            </tr>
+                            <tr>
+                                <td><code style="color:var(--coffee-gold)">#004</code></td>
+                                <td>Guatemala Antigua</td>
+                                <td><span class="roast-badge rl-espresso">☕ Espresso</span></td>
+                                <td>230°C</td><td>17:45</td><td>25 kg</td>
+                                <td><span style="color:var(--coffee-gold);font-weight:700">91.0</span></td>
+                                <td>Cocoa, Brown Sugar</td>
+                                <td><span class="tx-badge s">Verified</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(4)">View</button></td>
+                            </tr>
+                            <tr>
+                                <td><code style="color:var(--coffee-gold)">#005</code></td>
+                                <td>Brazil Cerrado</td>
+                                <td><span class="roast-badge rl-medium">🌤️ Medium</span></td>
+                                <td>218°C</td><td>13:50</td><td>30 kg</td>
+                                <td><span style="color:var(--coffee-gold);font-weight:700">88.3</span></td>
+                                <td>Nutty, Mild Sweet</td>
+                                <td><span class="tx-badge s">Verified</span></td>
+                                <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(5)">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-grid -->
+</div><!-- /container -->
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.5rem">☕</span>
+            <span style="color:var(--coffee-gold);font-weight:700">CoffeeChain</span>
+        </div>
+        <div class="footer-links">
+            <a class="footer-link" href="#">📄 Smart Contract</a>
+            <a class="footer-link" href="#">🔍 Block Explorer</a>
+            <a class="footer-link" href="#">📚 Docs</a>
+            <a class="footer-link" href="#">🐦 Twitter</a>
+        </div>
+        <div class="footer-copy">© 2024 CoffeeChain — All Rights Reserved</div>
+    </div>
+</footer>
+
+<!-- ══════════════════════════════════════
+     MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">Profile Details</div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div style="margin-top:18px;display:flex;gap:10px;">
+            <button class="btn btn-primary"   style="flex:1" onclick="closeModal()">Close</button>
+            <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">🔗 View on Etherscan</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────────────
+   CHART — Temperature Profile
+───────────────────────────────────────── */
+const labels = ['0','2','4','6','8','10','12','14','16','18','20'];
+const idealData = [180,188,195,200,205,210,215,218,220,222,225];
+let liveData    = [180,186,193,199,204,209,214,217,219,221,224];
+
+const ctx = document.getElementById('roastChart').getContext('2d');
+const roastChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels,
+        datasets: [
+            {
+                label: 'Ideal Profile',
+                data: idealData,
+                borderColor: 'rgba(212,175,55,0.5)',
+                borderDash: [6,4],
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false,
+                tension: 0.4
+            },
+            {
+                label: 'Live Temp (°C)',
+                data: liveData,
+                borderColor: '#FF6B35',
+                backgroundColor: 'rgba(255,107,53,0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: '#FF6B35',
+                pointRadius: 4,
+                fill: true,
+                tension: 0.4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { labels: { color: '#C4A882', font:{ size:11 } } }
+        },
+        scales: {
+            x: {
+                ticks: { color:'#C4A882' },
+                grid:  { color:'rgba(212,175,55,0.08)' },
+                title: { display:true, text:'Time (min)', color:'#C4A882' }
+            },
+            y: {
+                ticks: { color:'#C4A882' },
+                grid:  { color:'rgba(212,175,55,0.08)' },
+                title: { display:true, text:'Temperature (°C)', color:'#C4A882' },
+                min: 160, max: 240
+            }
+        }
+    }
+});
+
+/* ─────────────────────────────────────────
+   SIMULATION
+───────────────────────────────────────── */
+let simInterval = null;
+let simStep = 0;
+
+function startSim() {
+    if (simInterval) return;
+    simStep = 0;
+    liveData = [180];
+    roastChart.data.datasets[1].data = [...liveData];
+    roastChart.update();
+
+    simInterval = setInterval(() => {
+        simStep++;
+        const t = liveData[liveData.length - 1];
+        const next = Math.min(t + Math.random() * 5 + 3, 228);
+        liveData.push(+next.toFixed(1));
+
+        roastChart.data.datasets[1].data = [...liveData];
+        roastChart.update('none');
+
+        // update live temp display
+        const cur = liveData[liveData.length-1];
+        document.getElementById('liveTemp').textContent = Math.round(cur);
+        document.getElementById('statTemp').textContent = Math.round(cur) + '°';
+        updateTempDisplay(cur);
+        updateStage(cur);
+
+        if (simStep >= 10) stopSim();
+    }, 800);
+    showToast('▶ Simulation started!', 'info');
+}
+
+function stopSim() {
+    clearInterval(simInterval);
+    simInterval = null;
+    showToast('⏹ Simulation stopped.', 'info');
+}
+
+function updateTempDisplay(val) {
+    const pct = Math.min(Math.max((val - 0) / 230 * 100, 0), 100);
+    document.getElementById('tempFill').style.width = pct + '%';
+    document.getElementById('liveTemp').textContent = Math.round(val);
+}
+
+function updateStage(temp) {
+    const stages = ['stage0','stage1','stage2','stage3','stage4'];
+    stages.forEach(id => {
+        document.getElementById(id).classList.remove('active','completed');
+    });
+    if (temp < 160)       { document.getElementById('stage0').classList.add('active'); }
+    else if (temp < 185)  { document.getElementById('stage0').classList.add('completed'); document.getElementById('stage1').classList.add('active'); }
+        else if (temp < 205)  { 
+        document.getElementById('stage0').classList.add('completed'); 
+        document.getElementById('stage1').classList.add('completed'); 
+        document.getElementById('stage2').classList.add('active'); 
+    }
+    else if (temp < 220)  { 
+        document.getElementById('stage0').classList.add('completed'); 
+        document.getElementById('stage1').classList.add('completed'); 
+        document.getElementById('stage2').classList.add('completed'); 
+        document.getElementById('stage3').classList.add('active'); 
+    }
+    else { 
+        document.getElementById('stage0').classList.add('completed'); 
+        document.getElementById('stage1').classList.add('completed'); 
+        document.getElementById('stage2').classList.add('completed'); 
+        document.getElementById('stage3').classList.add('completed'); 
+        document.getElementById('stage4').classList.add('active'); 
+    }
+}
+
+/* ─────────────────────────────────────────
+   WALLET CONNECTION
+───────────────────────────────────────── */
+let walletConnected = false;
+
+async function connectWallet() {
+    const btn = document.getElementById('connectBtn');
+    btn.innerHTML = '<span class="spinner"></span> Connecting...';
+    btn.disabled = true;
+
+    await new Promise(r => setTimeout(r, 1500));
+
+    walletConnected = true;
+    const fakeAddr = '0x' + Array.from({length:40}, () => 
+        '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+    const short = fakeAddr.slice(0,6) + '...' + fakeAddr.slice(-4);
+
+    document.getElementById('walletAddr').textContent = fakeAddr;
+    document.getElementById('wBalance').textContent   = (Math.random()*5+1).toFixed(2) + ' ETH';
+    btn.innerHTML  = '✅ ' + short;
+    btn.disabled   = false;
+
+    showToast('🦊 Wallet connected: ' + short, 'success');
+    addTx('Wallet Connected', fakeAddr.slice(0,6)+'...'+fakeAddr.slice(-4), 's', '✅');
+}
+
+function disconnectWallet() {
+    walletConnected = false;
+    document.getElementById('walletAddr').textContent = 'Not connected — click Connect Wallet';
+    document.getElementById('connectBtn').innerHTML   = '🦊 Connect Wallet';
+    document.getElementById('wBalance').textContent   = '0 ETH';
+    showToast('🔌 Wallet disconnected.', 'info');
+}
+
+/* ─────────────────────────────────────────
+   SAVE PROFILE TO BLOCKCHAIN
+───────────────────────────────────────── */
+let profileCount = 5;
+
+async function saveProfile() {
+    if (!walletConnected) {
+        showToast('⚠️ Please connect your wallet first!', 'error');
+        return;
+    }
+
+    const origin   = document.getElementById('beanOrigin').value;
+    const level    = document.getElementById('roastLevel').value;
+    const startT   = document.getElementById('startTemp').value;
+    const peakT    = document.getElementById('peakTemp').value;
+    const duration = document.getElementById('roastDuration').value;
+    const batch    = document.getElementById('batchSize').value;
+    const notes    = document.getElementById('tastingNotes').value || 'N/A';
+    const ipfs     = document.getElementById('ipfsHash').value;
+
+    if (!origin || !level || !startT || !peakT) {
+        showToast('⚠️ Please fill in all required fields!', 'error');
+        return;
+    }
+
+    showToast('⏳ Sending transaction to blockchain...', 'info');
+
+    await new Promise(r => setTimeout(r, 2000));
+
+    profileCount++;
+    const newId   = '#' + String(profileCount).padStart(3,'0');
+    const txHash  = '0x' + Math.random().toString(16).slice(2,8) + '...' + Math.random().toString(16).slice(2,6);
+    const block   = (19234567 + profileCount).toLocaleString();
+
+    // Add row to table
+    const tbody = document.getElementById('profileBody');
+    const lvlClass = getLevelClass(level);
+    const lvlEmoji = getLevelEmoji(level);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td><code style="color:var(--coffee-gold)">${newId}</code></td>
+        <td>${origin}</td>
+        <td><span class="roast-badge ${lvlClass}">${lvlEmoji} ${level}</span></td>
+        <td>${peakT}°C</td>
+        <td>${duration}:00</td>
+        <td>${batch} kg</td>
+        <td><span style="color:var(--coffee-gold);font-weight:700">${(Math.random()*10+85).toFixed(1)}</span></td>
+        <td>${notes}</td>
+        <td><span class="tx-badge s">Verified</span></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="viewProfile(${profileCount})">View</button></td>
+    `;
+    row.style.animation = 'slideIn .4s ease';
+    tbody.prepend(row);
+
+    // Update stats
+    document.getElementById('wProfiles').textContent = profileCount;
+    document.getElementById('wBatches').textContent  = parseInt(document.getElementById('wBatches').textContent) + 1;
+
+    addTx('Profile Saved ' + newId, txHash + ' • Block ' + block, 's', '✅');
+    showToast('✅ Profile ' + newId + ' saved to blockchain!', 'success');
+
+    // Reset form
+    document.getElementById('tastingNotes').value = '';
+}
+
+function getLevelClass(level) {
+    if (level.includes('Light'))   return 'rl-light';
+    if (level.includes('Medium'))  return 'rl-medium';
+    if (level.includes('Dark'))    return 'rl-dark';
+    if (level.includes('Espresso'))return 'rl-espresso';
+    if (level.includes('French'))  return 'rl-dark';
+    return 'rl-medium';
+}
+
+function getLevelEmoji(level) {
+    if (level.includes('Light'))   return '☀️';
+    if (level.includes('Medium'))  return '🌤️';
+    if (level.includes('Dark'))    return '🌑';
+    if (level.includes('Espresso'))return '☕';
+    if (level.includes('French'))  return '🖤';
+    return '🌤️';
+}
+
+/* ─────────────────────────────────────────
+   MINT NFT CERTIFICATE
+───────────────────────────────────────── */
+let nftCount = 5;
+const nftEmojis  = ['☕','🏅','🥇','🌟','👑','🎖️','🏆','💎','🔥','⭐'];
+const nftLabels  = ['Verified','Rare','Premium','Legend','Epic','Master'];
+
+async function mintNFT() {
+    if (!walletConnected) {
+        showToast('⚠️ Please connect your wallet first!', 'error');
+        return;
+    }
+
+    showToast('⏳ Minting NFT Certificate on-chain...', 'info');
+    await new Promise(r => setTimeout(r, 2500));
+
+    nftCount++;
+    const origin  = document.getElementById('beanOrigin').value;
+    const level   = document.getElementById('roastLevel').value.split(' ')[0];
+    const tokenId = '0x' + Math.random().toString(16).slice(2,8) + '...' + String(nftCount).padStart(2,'0');
+    const emoji   = nftEmojis[nftCount % nftEmojis.length];
+    const label   = nftLabels[nftCount % nftLabels.length];
+    const newId   = String(nftCount).padStart(3,'0');
+
+    const grid = document.getElementById('nftGrid');
+    const lastCard = grid.lastElementChild; // "+" card
+    const card = document.createElement('div');
+    card.className = 'nft-card';
+    card.onclick   = () => viewNFT(nftCount);
+    card.style.animation = 'slideIn .4s ease';
+    card.innerHTML = `
+        <span class="nft-tag">${label}</span>
+        <span class="nft-img">${emoji}</span>
+        <div class="nft-name">${origin.split(' ')[0]} ${level} #${newId}</div>
+        <div class="nft-id">Token: ${tokenId}</div>
+    `;
+    grid.insertBefore(card, lastCard);
+
+    document.getElementById('wNFTs').textContent = nftCount;
+
+    const txHash = '0x' + Math.random().toString(16).slice(2,8) + '...' + Math.random().toString(16).slice(2,6);
+    addTx('NFT Minted #' + newId, txHash + ' • ERC-721', 's', '🏆');
+    showToast('🏆 NFT Certificate #' + newId + ' minted successfully!', 'success');
+}
+
+/* ─────────────────────────────────────────
+   VIEW PROFILE MODAL
+───────────────────────────────────────── */
+const profileData = {
+    1: { origin:'Ethiopia Yirgacheffe', level:'Light Roast',   peak:'205°C', duration:'12:30', batch:'10 kg', score:'95.2', notes:'Blueberry, Jasmine, Citrus',      hash:'0x7f9e...3a2b', block:'19,234,567', ipfs:'QmEth001...' },
+    2: { origin:'Colombia Huila',       level:'Medium Roast',  peak:'215°C', duration:'14:15', batch:'15 kg', score:'92.7', notes:'Caramel, Hazelnut, Mild Fruit',   hash:'0x2c1d...9f8e', block:'19,234,521', ipfs:'QmCol002...' },
+    3: { origin:'Kenya AA',             level:'Dark Roast',    peak:'225°C', duration:'16:00', batch:'20 kg', score:'89.4', notes:'Dark Chocolate, Smoky, Bold',     hash:'0xa3b5...1c7d', block:'19,234,412', ipfs:'QmKen003...' },
+    4: { origin:'Guatemala Antigua',    level:'Espresso Roast',peak:'230°C', duration:'17:45', batch:'25 kg', score:'91.0', notes:'Cocoa, Brown Sugar, Full Body',   hash:'0x5e6f...4d3c', block:'19,234,388', ipfs:'QmGua004...' },
+    5: { origin:'Brazil Cerrado',       level:'Medium Roast',  peak:'218°C', duration:'13:50', batch:'30 kg', score:'88.3', notes:'Nutty, Mild Sweet, Low Acidity',  hash:'0x8h9i...7g6f', block:'19,234,301', ipfs:'QmBra005...' },
+};
+
+function viewProfile(id) {
+    const p = profileData[id] || {
+        origin:'Custom Profile', level:'Custom', peak:'220°C', duration:'14:00',
+        batch:'10 kg', score:'90.0', notes:'Custom tasting notes',
+        hash:'0xNew...', block:'Latest', ipfs:'QmNew...'
+    };
+
+    document.getElementById('modalTitle').textContent = '📋 Roasting Profile ' + (id < 10 ? '#00'+id : '#0'+id);
+    document.getElementById('modalBody').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">🌍 Origin</div>
+                <div style="font-weight:700">${p.origin}</div>
+            </div>
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">🔥 Roast Level</div>
+                <div style="font-weight:700">${p.level}</div>
+            </div>
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">🌡️ Peak Temp</div>
+                <div style="font-weight:700;color:var(--coffee-gold)">${p.peak}</div>
+            </div>
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">⏱️ Duration</div>
+                <div style="font-weight:700">${p.duration} min</div>
+            </div>
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">⚖️ Batch Size</div>
+                <div style="font-weight:700">${p.batch}</div>
+            </div>
+            <div style="background:rgba(44,24,16,.6);padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+                <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:4px">🏆 Quality Score</div>
+                <div style="font-weight:700;color:var(--coffee-gold)">${p.score} / 100</div>
+            </div>
+        </div>
+        <div style="background:rgba(44,24,16,.6);padding:14px;border-radius:10px;border:1px solid rgba(212,175,55,.2);margin-bottom:12px">
+            <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:6px">📝 Tasting Notes</div>
+            <div style="font-weight:600;color:var(--coffee-cream)">${p.notes}</div>
+        </div>
+        <div style="background:rgba(44,24,16,.6);padding:14px;border-radius:10px;border:1px solid rgba(212,175,55,.2)">
+            <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:8px">⛓️ Blockchain Info</div>
+            <div style="font-size:.8rem;margin-bottom:5px"><span style="color:var(--coffee-light)">TX Hash:</span> <code style="color:var(--coffee-gold)">${p.hash}</code></div>
+            <div style="font-size:.8rem;margin-bottom:5px"><span style="color:var(--coffee-light)">Block:</span> <code style="color:var(--coffee-gold)">${p.block}</code></div>
+            <div style="font-size:.8rem"><span style="color:var(--coffee-light)">IPFS:</span> <code style="color:var(--coffee-gold)">${p.ipfs}</code></div>
+        </div>
+    `;
+    document.getElementById('modal').classList.add('show');
+}
+
+/* ─────────────────────────────────────────
+   VIEW NFT MODAL
+───────────────────────────────────────── */
+function viewNFT(id) {
+    const nftEmoji = nftEmojis[(id - 1) % nftEmojis.length];
+    const label    = nftLabels[(id - 1) % nftLabels.length];
+    const tokenId  = '0x' + id.toString(16).padStart(64,'0').slice(0,8) + '...' + String(id).padStart(4,'0');
+
+    document.getElementById('modalTitle').textContent = '🏆 NFT Certificate #' + String(id).padStart(3,'0');
+    document.getElementById('modalBody').innerHTML = `
+        <div style="text-align:center;margin-bottom:20px">
+            <div style="font-size:5rem;margin-bottom:10px">${nftEmoji}</div>
+            <div style="font-size:1.3rem;font-weight:800;color:var(--coffee-gold)">
+                Roasting Certificate #${String(id).padStart(3,'0')}
+            </div>
+            <div style="display:inline-block;background:var(--coffee-gold);color:var(--coffee-dark);
+                        padding:4px 14px;border-radius:12px;font-size:.78rem;font-weight:800;margin-top:8px">
+                ${label}
+            </div>
+        </div>
+        <div style="background:rgba(44,24,16,.6);padding:14px;border-radius:10px;
+                    border:1px solid rgba(212,175,55,.3);margin-bottom:12px">
+            <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:8px">🔗 Token Info</div>
+            <div style="font-size:.82rem;margin-bottom:5px">
+                <span style="color:var(--coffee-light)">Standard:</span>
+                <span style="color:var(--coffee-cream);font-weight:700"> ERC-721</span>
+            </div>
+            <div style="font-size:.82rem;margin-bottom:5px">
+                <span style="color:var(--coffee-light)">Token ID:</span>
+                <code style="color:var(--coffee-gold)"> ${tokenId}</code>
+            </div>
+            <div style="font-size:.82rem;margin-bottom:5px">
+                <span style="color:var(--coffee-light)">Contract:</span>
+                <code style="color:var(--coffee-gold)"> 0xCafe...Bean</code>
+            </div>
+            <div style="font-size:.82rem">
+                <span style="color:var(--coffee-light)">Network:</span>
+                <span style="color:var(--coffee-green);font-weight:700"> Ethereum Mainnet</span>
+            </div>
+        </div>
+        <div style="background:rgba(44,24,16,.6);padding:14px;border-radius:10px;
+                    border:1px solid rgba(212,175,55,.3)">
+            <div style="font-size:.72rem;color:var(--coffee-light);text-transform:uppercase;margin-bottom:8px">📋 Attributes</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div style="background:rgba(212,175,55,.1);padding:8px 12px;border-radius:8px">
+                    <div style="font-size:.68rem;color:var(--coffee-light)">Rarity</div>
+                    <div style="font-weight:700;color:var(--coffee-gold)">${label}</div>
+                </div>
+                <div style="background:rgba(212,175,55,.1);padding:8px 12px;border-radius:8px">
+                    <div style="font-size:.68rem;color:var(--coffee-light)">Edition</div>
+                    <div style="font-weight:700;color:var(--coffee-gold)">#${String(id).padStart(3,'0')}</div>
+                </div>
+                <div style="background:rgba(212,175,55,.1);padding:8px 12px;border-radius:8px">
+                    <div style="font-size:.68rem;color:var(--coffee-light)">Year</div>
+                    <div style="font-weight:700;color:var(--coffee-gold)">2024</div>
+                </div>
+                <div style="background:rgba(212,175,55,.1);padding:8px 12px;border-radius:8px">
+                    <div style="font-size:.68rem;color:var(--coffee-light)">Certified</div>
+                    <div style="font-weight:700;color:var(--coffee-green)">✅ Yes</div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+}
+
+// Close modal on overlay click
+document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+/* ─────────────────────────────────────────
+   TRANSACTION LOG
+───────────────────────────────────────── */
+function addTx(name, hash, type, icon) {
+    const list = document.getElementById('txList');
+    const item = document.createElement('div');
+    item.className = 'tx-item';
+    const badgeLabel = type === 's' ? 'Success' : type === 'p' ? 'Pending' : 'Failed';
+    item.innerHTML = `
+        <div class="tx-icon ${type}">${icon}</div>
+        <div class="tx-details">
+            <div class="tx-name">${name}</div>
+            <div class="tx-hash">${hash}</div>
+        </div>
+        <span class="tx-badge ${type}">${badgeLabel}</span>
+    `;
+    list.prepend(item);
+
+    // Keep max 10 items
+    while (list.children.length > 10) {
+        list.removeChild(list.lastChild);
+    }
+}
+
+/* ─────────────────────────────────────────
+   SEARCH PROFILES
+───────────────────────────────────────── */
+function searchProfiles(query) {
+    const rows = document.querySelectorAll('#profileBody tr');
+    const q = query.toLowerCase();
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+/* ─────────────────────────────────────────
+   EXPORT CSV
+───────────────────────────────────────── */
+function exportCSV() {
+    const headers = ['ID','Origin','Roast Level','Peak Temp','Duration','Batch','Score','Notes','Status'];
+    const rows = document.querySelectorAll('#profileBody tr');
+    let csv = headers.join(',') + '\n';
+
+    rows.forEach(row => {
+        const cells = Array.from(row.querySelectorAll('td'));
+        if (cells.length === 0) return;
+        const rowData = cells.slice(0, 9).map(td => {
+            const text = td.textContent.trim().replace(/,/g,' ');
+            return '"' + text + '"';
+        });
+        csv += rowData.join(',') + '\n';
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'coffeechain_profiles_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥 CSV exported successfully!', 'success');
+}
+
+/* ─────────────────────────────────────────
+   SUPPLY CHAIN REFRESH
+───────────────────────────────────────── */
+async function refreshSupply() {
+    showToast('🔄 Fetching latest supply chain data...', 'info');
+    await new Promise(r => setTimeout(r, 1200));
+    showToast('✅ Supply chain data updated!', 'success');
+    addTx('Supply Chain Queried', '0x' + Math.random().toString(16).slice(2,8) + '... • Read', 's', '🌍');
+}
+
+/* ─────────────────────────────────────────
+   TOAST NOTIFICATIONS
+───────────────────────────────────────── */
+function showToast(message, type = 'info') {
+    const icons = { success:'✅', error:'❌', info:'ℹ️' };
+    const wrap  = document.getElementById('toastWrap');
+
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type]}</span>
+        <span class="toast-text">${message}</span>
+    `;
+    wrap.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.transition = 'opacity .4s, transform .4s';
+        toast.style.opacity    = '0';
+        toast.style.transform  = 'translateX(60px)';
+        setTimeout(() => toast.remove(), 400);
+    }, 3000);
+}
+
+/* ─────────────────────────────────────────
+   LIVE CLOCK & TIMER
+───────────────────────────────────────── */
+let roastSeconds = 872; // 14:32
+
+setInterval(() => {
+    roastSeconds++;
+    const m = String(Math.floor(roastSeconds / 60)).padStart(2,'0');
+    const s = String(roastSeconds % 60).padStart(2,'0');
+    document.getElementById('statTime').textContent = m + ':' + s;
+}, 1000);
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+    showToast('☕ Welcome to CoffeeChain! Connect your wallet to begin.', 'info');
+    updateTempDisplay(210);
+});
+</script>
+
+</body>
+</html>
